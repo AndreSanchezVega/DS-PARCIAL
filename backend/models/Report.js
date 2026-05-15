@@ -1,59 +1,79 @@
 import mongoose from 'mongoose';
 
-const reportSchema = new mongoose.Schema({
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  userName: {
-    type: String,
-    required: true
-  },
-  userEmail: {
-    type: String,
-    required: true
-  },
-  title: {
-    type: String,
-    required: true
-  },
-  description: {
-    type: String,
-    required: true
-  },
-  location: {
-    type: String,
-    required: true
-  },
-  latitude: {
-    type: Number
-  },
-  longitude: {
-    type: Number
-  },
-  category: {
-    type: String,
-    enum: ['bache', 'luminaria', 'basura', 'otro'],
-    default: 'bache'
-  },
-  status: {
-    type: String,
-    enum: ['reportado', 'asignado', 'en_progreso', 'resuelto'],
-    default: 'reportado'
-  },
-  images: {
-    type: [String],
-    default: []
-  },
-  priority: {
-    type: String,
-    enum: ['baja', 'media', 'alta'],
-    default: 'media'
-  }
-}, {
-  timestamps: true
-});
+const reportSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true
+    },
 
-const Report = mongoose.model('Report', reportSchema);
-export default Report;
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 120
+    },
+
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 500
+    },
+
+    location: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    latitude: {
+      type: Number,
+      required: true
+    },
+
+    longitude: {
+      type: Number,
+      required: true
+    },
+
+    category: {
+      type: String,
+      enum: ['bache', 'luminaria', 'basura', 'seguridad', 'emergencia', 'otro'],
+      required: true,
+      default: 'otro'
+    },
+
+    priority: {
+      type: String,
+      enum: ['baja', 'media', 'alta'],
+      default: 'media'
+    },
+
+    status: {
+      type: String,
+      enum: ['pendiente', 'en_revision', 'resuelto', 'rechazado'],
+      default: 'pendiente'
+    },
+
+    images: {
+      type: [String],
+      default: []
+    },
+
+    mediaFiles: {
+      type: [String],
+      default: []
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
+reportSchema.index({ userId: 1, createdAt: -1 });
+reportSchema.index({ status: 1, category: 1 });
+reportSchema.index({ latitude: 1, longitude: 1 });
+
+export default mongoose.model('Report', reportSchema);
